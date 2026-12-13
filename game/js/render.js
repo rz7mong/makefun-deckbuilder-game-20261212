@@ -383,18 +383,18 @@ function drawIntentBubble(enemy) {
   const intent = enemy.intent || showEnemyIntent(enemy);
   const info = intentLabel(intent);
   const boss = enemy.boss;
-  const w = boss ? 172 : 148, h = boss ? 104 : 92;
-  const x = boss ? 692 : enemy.x - w / 2;
-  const y = boss ? 84 : Math.max(72, enemyTopY(enemy) - 66);
+  const w = boss ? 208 : 170, h = boss ? 120 : 104;
+  const x = boss ? 652 : enemy.x - w / 2;
+  const y = boss ? 74 : Math.max(70, enemyTopY(enemy) - 72);
   ctx.save();
   rr(x, y, w, h, h / 2);
   ctx.fillStyle = '#FFFFFF'; ctx.fill();
   ctx.lineWidth = 5; ctx.strokeStyle = NAVY; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(enemy.x - 14, y + h - 4); ctx.lineTo(enemy.x + 14, y + h - 4); ctx.lineTo(enemy.x, y + h + 20); ctx.closePath();
   ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
-  drawIcon(info.icon, x + (boss ? 44 : 38), y + h / 2, boss ? 58 : 50, info.color);
-  const size = info.text.length > 3 ? (boss ? 36 : 31) : (boss ? 54 : 46);
-  drawText(info.text, x + w / 2 + (boss ? 28 : 26), y + h / 2 + 2, size, info.color);
+  drawIcon(info.icon, x + (boss ? 52 : 42), y + h / 2, boss ? 66 : 56, info.color);
+  const size = info.text.length > 3 ? (boss ? 40 : 35) : (boss ? 64 : 54);
+  drawText(info.text, x + w / 2 + (boss ? 34 : 30), y + h / 2 + 2, size, info.color);
   ctx.restore();
 }
 function cardFrameColor(def) {
@@ -408,7 +408,7 @@ function drawCard(card, x, y, w, h, opts) {
   const def = cardDef(card);
   const frame = cardFrameColor(def);
   ctx.save();
-  if (opts.glow) { ctx.shadowColor = ORB_GOLD; ctx.shadowBlur = 34; }
+  if (opts.glow) { ctx.shadowColor = ORB_GOLD; ctx.shadowBlur = 52; }
   rr(x, y, w, h, 18);
   ctx.fillStyle = IVORY; ctx.fill();
   ctx.shadowBlur = 0;
@@ -430,31 +430,35 @@ function drawCard(card, x, y, w, h, opts) {
   ctx.fillStyle = grad; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = NAVY; ctx.stroke();
   drawCloud(x + w * 0.24, artY + artH * 0.22, w / 460, 'rgba(255,255,255,0.9)');
-  drawIcon(def.art, x + w / 2, artY + artH / 2 + 4, Math.min(104, w * 0.52), frame);
+  drawIcon(def.art, x + w / 2, artY + artH / 2 + 4, Math.min(w * 0.52, artH * 0.98), frame);
   // name
-  const nameSize = w > 210 ? 29 : (def.name.length > 12 ? 20 : 22);
-  wrapText(def.name + (card.up ? '+' : ''), x + w / 2 + 14, y + 28, w - 72, nameSize + 3, nameSize, NAVY);
+  const big = w > 290;
+  const nameSize = big ? 37 : w > 210 ? 29 : (def.name.length > 12 ? 19 : 22);
+  wrapText(def.name + (card.up ? '+' : ''), x + w / 2 + (big ? 18 : 12), y + (big ? 36 : 28), w - (big ? 88 : 58), nameSize + 4, nameSize, NAVY);
   // cost orb
-  ctx.beginPath(); ctx.arc(x + 27, y + 27, 25, 0, 7);
+  const orbR = big ? 32 : 25, orbC = big ? 35 : 27;
+  ctx.beginPath(); ctx.arc(x + orbC, y + orbC, orbR, 0, 7);
   ctx.fillStyle = ORB_GOLD; ctx.fill();
   ctx.lineWidth = 4; ctx.strokeStyle = NAVY; ctx.stroke();
-  drawText(String(def.cost), x + 27, y + 29, 30, NAVY);
+  drawText(String(def.cost), x + orbC, y + orbC + 2, big ? 38 : 30, NAVY);
   // type ribbon
   const ribbonY = artY + artH + 8;
-  rr(x + w / 2 - 58, ribbonY, 116, 32, 16);
+  const ribbonW = big ? 156 : 116, ribbonH = big ? 42 : 32;
+  rr(x + w / 2 - ribbonW / 2, ribbonY, ribbonW, ribbonH, ribbonH / 2);
   ctx.fillStyle = frame; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = NAVY; ctx.stroke();
-  drawText(def.type.toUpperCase(), x + w / 2, ribbonY + 17, 19, '#FFFFFF');
+  drawText(def.type.toUpperCase(), x + w / 2, ribbonY + ribbonH / 2 + 1, big ? 25 : 19, '#FFFFFF');
   // rules text
-  const textSize = w > 210 ? 24 : 19;
-  wrapText(def.text, x + w / 2, ribbonY + 50, w - 26, textSize + 5, textSize, NAVY);
+  const textSize = big ? 31 : w > 210 ? 24 : 19;
+  wrapText(def.text, x + w / 2, ribbonY + (big ? 72 : 50), w - 26, textSize + 6, textSize, NAVY);
   ctx.restore();
 }
 function handCardRect(index, count) {
-  const w = 170, h = 244;
-  const spacing = count <= 5 ? 144 : Math.min(144, 700 / count);
+  const w = 166, h = 244;
+  // Near-zero overlap so every card name and rules line stays fully readable.
+  const spacing = count <= 5 ? 160 : Math.min(160, 760 / count);
   const totalW = spacing * (count - 1) + w;
-  const startX = 729 - totalW / 2;
+  const startX = 706 - totalW / 2;
   const c = G.combat;
   const selected = c && c.selected === index;
   const hover = G.mouse.x >= startX + index * spacing && G.mouse.x <= startX + index * spacing + w && G.mouse.y >= 452;
@@ -463,11 +467,11 @@ function handCardRect(index, count) {
 }
 function drawTargetArrow(fromX, fromY, toX, toY) {
   ctx.save();
-  ctx.strokeStyle = CORAL; ctx.lineWidth = 9; ctx.lineCap = 'round';
-  ctx.setLineDash([18, 13]);
+  ctx.strokeStyle = CORAL; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.setLineDash([20, 13]);
   ctx.beginPath();
   ctx.moveTo(fromX, fromY);
-  ctx.quadraticCurveTo((fromX + toX) / 2, Math.min(fromY, toY) - 130, toX, toY);
+  ctx.quadraticCurveTo((fromX + toX) / 2, Math.min(fromY, toY) - 85, toX, toY);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.translate(toX, toY); ctx.rotate(0.7);
@@ -480,7 +484,7 @@ function layoutEnemies() {
   const c = G.combat;
   if (!c) return;
   const alive = c.enemies;
-  if (alive.length === 1 && alive[0].boss) { alive[0].x = 884; alive[0].y = 548; return; }
+  if (alive.length === 1 && alive[0].boss) { alive[0].x = 845; alive[0].y = 566; alive[0].scale = 1.62; return; }
   const spots = alive.length === 1 ? [820] : alive.length === 2 ? [628, 952] : [520, 790, 1046];
   alive.forEach((e, i) => { e.x = spots[Math.min(i, spots.length - 1)]; e.y = 420; });
 }
@@ -490,34 +494,44 @@ function drawCombatScreen() {
   drawSky(bossFight);
   drawShipDeck();
   layoutEnemies();
-  drawCaptain(202, 488, 262);
+  drawCaptain(202, 488, bossFight ? 294 : 262);
   for (const enemy of c.enemies) drawEnemy(enemy);
   for (const enemy of c.enemies) if (!enemy.dead) drawIntentBubble(enemy);
+  // Target arrow under the name/HP labels so it never crosses their text;
+  // its tip lands on the target's body.
+  if (c.selected >= 0 && c.hand[c.selected]) {
+    const r = handCardRect(c.selected, c.hand.length);
+    const target = c.enemies[c.arrowTarget || 0] && !c.enemies[c.arrowTarget || 0].dead
+      ? c.enemies[c.arrowTarget || 0] : c.enemies.find(e => !e.dead);
+    if (target) drawTargetArrow(r.x + r.w / 2, r.y - 6, target.x + 56 * target.scale, target.y - 128 * target.scale);
+  }
   // enemy name + HP
   for (const enemy of c.enemies) {
     if (enemy.dead) continue;
     if (enemy.boss) {
-      outlinedText(enemy.name.toUpperCase(), 468, 90, 34, '#FFFFFF');
-      drawHpBar(208, 110, 520, 30, enemy.hp, enemy.maxHp, '');
-      drawStatusChips(560, 148, enemy.status, enemy.block);
+      outlinedText(enemy.name.toUpperCase(), 428, 90, 36, '#FFFFFF');
+      drawHpBar(208, 112, 432, 32, enemy.hp, enemy.maxHp, '');
+      drawStatusChips(520, 152, enemy.status, enemy.block);
     } else {
-      outlinedText(enemy.name, enemy.x, 376, 24, '#FFFFFF');
-      drawHpBar(enemy.x - 120, 390, 240, 28, enemy.hp, enemy.maxHp, '');
-      drawStatusChips(enemy.x - 120, 350, enemy.status, enemy.block);
+      rr(enemy.x - 98, 358, 196, 36, 18);
+      ctx.fillStyle = 'rgba(22,50,74,0.62)'; ctx.fill();
+      outlinedText(enemy.name, enemy.x, 377, 25, '#FFFFFF');
+      drawHpBar(enemy.x - 120, 398, 240, 28, enemy.hp, enemy.maxHp, '');
+      drawStatusChips(enemy.x - 120, 314, enemy.status, enemy.block);
     }
     const e = enemy;
     G.buttons.push({ x: e.x - 130, y: Math.max(70, enemyTopY(e)), w: 260, h: 300, fn: () => clickEnemy(e) });
   }
   // hero HP + status
-  outlinedText('CAPTAIN WREN', 208, 500, 23, '#FFFFFF');
-  drawHpBar(92, 514, 232, 28, G.hp, G.maxHp, '');
-  drawStatusChips(132, 548, c.status, c.block);
+  outlinedText('CAPTAIN WREN', 196, 500, 23, '#FFFFFF');
+  drawHpBar(84, 514, 224, 28, G.hp, G.maxHp, '');
+  drawStatusChips(124, 548, c.status, c.block);
   // piles, energy, end turn
   drawCardPile(76, 596, c.drawPile.length, 'DECK', '#1E7A8C');
   G.buttons.push({ x: 16, y: 520, w: 120, h: 180, fn: () => { G.overlay = 'deck'; sfxClick(); } });
-  drawCardPile(1164, 596, c.discardPile.length, 'DISCARD', '#7A6A8A');
-  drawEnergyOrbs(176, 632);
-  addButton(1044, 406, 156, 56, 'END TURN', () => endPlayerTurn(), { size: 27, color: CORAL, textColor: '#FFFFFF', hover: '#F0764A' });
+  drawCardPile(1158, 596, c.discardPile.length, 'DISCARD', '#7A6A8A');
+  drawEnergyOrbs(160, 632);
+  addButton(1034, 400, 154, 56, 'END TURN', () => endPlayerTurn(), { size: 27, color: CORAL, textColor: '#FFFFFF', hover: '#F0764A' });
   // hand
   c.hand.forEach((card, i) => {
     const r = handCardRect(i, c.hand.length);
@@ -530,12 +544,8 @@ function drawCombatScreen() {
     const idx = i;
     G.buttons.push({ x: r.x, y: r.y, w: r.w, h: r.h, fn: () => clickHandCard(idx) });
   });
-  if (c.selected >= 0 && c.hand[c.selected]) {
-    const r = handCardRect(c.selected, c.hand.length);
-    const target = c.enemies[c.arrowTarget || 0] && !c.enemies[c.arrowTarget || 0].dead
-      ? c.enemies[c.arrowTarget || 0] : c.enemies.find(e => !e.dead);
-    if (target) drawTargetArrow(r.x + r.w / 2, r.y - 6, target.x - 40, target.y - 190 * target.scale);
-    if (!G.shotMode) outlinedText('CHOOSE A TARGET', 640, 92, 30, '#FFD166');
+  if (c.selected >= 0 && c.hand[c.selected] && !G.shotMode) {
+    outlinedText('CHOOSE A TARGET', 640, 92, 30, '#FFD166');
   }
   drawRoomRail();
   drawTopHud();
@@ -564,8 +574,8 @@ function clickEnemy(enemy) {
 }
 function drawMapScreen() {
   drawSky(false);
-  outlinedText('THE STORM ROUTE', 600, 104, 46, '#FFFFFF');
-  drawText('Pick a glowing room. Reach the crowned boss on floor 15 to end the run.', 600, 142, 22, NAVY);
+  outlinedText('THE STORM ROUTE', 600, 102, 52, '#FFFFFF');
+  drawText('Pick a glowing room. Reach the crowned boss on floor 15 to end the run.', 600, 142, 23, NAVY);
   const available = availableRooms().map(n => n.id);
   // edges
   for (let floor = 0; floor < MAP_FLOORS - 1; floor++) {
@@ -575,11 +585,23 @@ function drawMapScreen() {
         const traveled = G.visited.includes(node.id) && G.visited.includes(nextId) &&
           G.visited.indexOf(nextId) === G.visited.indexOf(node.id) + 1;
         const open = G.currentNode && G.currentNode.id === node.id && available.includes(nextId);
-        ctx.beginPath(); ctx.moveTo(node.x, node.y); ctx.lineTo(next.x, next.y);
-        ctx.strokeStyle = traveled ? GOLD : open ? '#FFFFFF' : 'rgba(22,50,74,0.4)';
-        ctx.lineWidth = traveled ? 11 : open ? 7 : 4;
-        ctx.setLineDash(traveled || open ? [] : [8, 8]);
-        ctx.stroke(); ctx.setLineDash([]);
+        ctx.lineCap = 'round';
+        if (traveled) {
+          // Thick gold route with a navy outline: the path already sailed.
+          ctx.beginPath(); ctx.moveTo(node.x, node.y); ctx.lineTo(next.x, next.y);
+          ctx.strokeStyle = NAVY; ctx.lineWidth = 24; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(node.x, node.y); ctx.lineTo(next.x, next.y);
+          ctx.strokeStyle = ORB_GOLD; ctx.lineWidth = 15; ctx.stroke();
+        } else if (open) {
+          ctx.beginPath(); ctx.moveTo(node.x, node.y); ctx.lineTo(next.x, next.y);
+          ctx.strokeStyle = NAVY; ctx.lineWidth = 15; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(node.x, node.y); ctx.lineTo(next.x, next.y);
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 9; ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(node.x, node.y); ctx.lineTo(next.x, next.y);
+          ctx.strokeStyle = 'rgba(22,50,74,0.32)'; ctx.lineWidth = 4;
+          ctx.setLineDash([8, 8]); ctx.stroke(); ctx.setLineDash([]);
+        }
       }
     }
   }
@@ -589,38 +611,53 @@ function drawMapScreen() {
       const isAvailable = available.includes(node.id);
       const isCurrent = G.currentNode && G.currentNode.id === node.id;
       const visited = G.visited.includes(node.id);
-      const r = node.type === 'boss' ? 46 : 34;
-      if (isAvailable) {
-        const pulse = G.shotMode ? 8 : 6 + Math.sin(G.time * 4) * 4;
+      const r = node.type === 'boss' ? 56 : isCurrent ? 41 : visited ? 37 : isAvailable ? 38 : 32;
+      if (isAvailable || isCurrent) {
+        const pulse = G.shotMode ? 11 : 9 + Math.sin(G.time * 4) * 4;
         ctx.beginPath(); ctx.arc(node.x, node.y, r + pulse, 0, 7);
-        ctx.fillStyle = 'rgba(255,197,61,0.55)'; ctx.fill();
+        ctx.fillStyle = 'rgba(255,197,61,0.65)'; ctx.fill();
       }
       ctx.beginPath(); ctx.arc(node.x, node.y, r, 0, 7);
-      ctx.fillStyle = visited ? '#FFE9A8' : isAvailable ? '#FFFFFF' : 'rgba(255,249,236,0.82)';
+      // Visited rooms are solid gold with their icon still on top.
+      ctx.fillStyle = visited ? ORB_GOLD : isAvailable ? '#FFFFFF' : 'rgba(255,249,236,0.78)';
       ctx.fill();
-      ctx.lineWidth = isCurrent ? 7 : 5;
-      ctx.strokeStyle = isCurrent || visited ? GOLD : NAVY;
+      ctx.lineWidth = isCurrent ? 8 : isAvailable ? 7 : 5;
+      ctx.strokeStyle = isCurrent ? '#FFFFFF' : isAvailable ? GOLD : NAVY;
       ctx.stroke();
-      drawIcon(info.icon, node.x, node.y, node.type === 'boss' ? 58 : 44, info.color);
-      if (node.type === 'boss') outlinedText('BOSS', node.x, node.y - 66, 24, '#FFFFFF');
-      if (isCurrent) drawText('YOU', node.x, node.y - r - 18, 20, NAVY);
+      if (isCurrent) {
+        ctx.beginPath(); ctx.arc(node.x, node.y, r + 5, 0, 7);
+        ctx.lineWidth = 4; ctx.strokeStyle = NAVY; ctx.stroke();
+      }
+      drawIcon(info.icon, node.x, node.y, node.type === 'boss' ? 74 : visited || isAvailable ? 50 : 42, info.color);
+      if (node.type === 'boss') {
+        rr(node.x - 54, node.y - 98, 108, 40, 20);
+        ctx.fillStyle = NAVY; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = ORB_GOLD; ctx.stroke();
+        drawText('BOSS', node.x, node.y - 77, 26, '#FFD166');
+      }
+      if (isCurrent) {
+        rr(node.x - 42, node.y - r - 52, 84, 38, 19);
+        ctx.fillStyle = CORAL; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = NAVY; ctx.stroke();
+        drawText('YOU', node.x, node.y - r - 32, 25, '#FFFFFF');
+      }
       if (isAvailable) {
         const n = node;
         G.buttons.push({ x: n.x - 40, y: n.y - 40, w: 80, h: 80, fn: () => { ensureAudio(); chooseMapRoom(n); } });
       }
     }
-    drawText(String(floor + 1), mapNodeX(floor), 566, 19, 'rgba(255,255,255,0.95)');
+    drawText(String(floor + 1), mapNodeX(floor), 568, 21, 'rgba(255,255,255,0.95)');
   }
   // legend
   const legend = ['battle', 'elite', 'camp', 'shop', 'treasure', 'boss'];
-  let lx = 96;
-  rr(72, 600, 1056, 84, 18);
-  ctx.fillStyle = 'rgba(255,249,236,0.94)'; ctx.fill();
-  ctx.lineWidth = 4; ctx.strokeStyle = NAVY; ctx.stroke();
+  let lx = 70;
+  rr(44, 594, 1136, 98, 20);
+  ctx.fillStyle = 'rgba(255,249,236,0.96)'; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = NAVY; ctx.stroke();
   for (const type of legend) {
-    drawIcon(NODE_TYPES[type].icon, lx + 24, 642, 42, NODE_TYPES[type].color);
-    drawText(NODE_TYPES[type].label, lx + 58, 643, 22, NAVY, 'left');
-    lx += type === 'treasure' ? 212 : 168;
+    drawIcon(NODE_TYPES[type].icon, lx + 26, 643, 52, NODE_TYPES[type].color);
+    drawText(NODE_TYPES[type].label, lx + 60, 644, 27, NAVY, 'left');
+    lx += type === 'treasure' ? 224 : type === 'battle' ? 182 : 172;
   }
   drawRoomRail();
   drawTopHud();
@@ -628,29 +665,33 @@ function drawMapScreen() {
 function drawRewardScreen() {
   drawSky(false);
   drawShipDeck();
-  ctx.fillStyle = 'rgba(18,52,74,0.45)'; ctx.fillRect(0, 62, 1280, 658);
-  outlinedText('VICTORY! CHOOSE A CARD', 600, 112, 48, '#FFD166');
+  ctx.fillStyle = 'rgba(12,36,56,0.72)'; ctx.fillRect(0, 62, 1280, 658);
+  outlinedText('VICTORY! CHOOSE A CARD', 599, 102, 62, '#FFD166');
   const reward = G.reward;
   if (reward) {
     reward.cards.forEach((id, i) => {
-      const x = 196 + i * 300, y = 156;
-      drawCard(makeCard(id), x, y, 252, 352, { glow: CARD_DEFS[id].rarity === 'rare' });
+      const x = 76 + i * 358, y = 136;
+      if (CARD_DEFS[id].rarity === 'rare') {
+        rr(x - 14, y - 14, 358, 480, 30);
+        ctx.fillStyle = 'rgba(255,197,61,0.38)'; ctx.fill();
+      }
+      drawCard(makeCard(id), x, y, 330, 452, { glow: CARD_DEFS[id].rarity === 'rare' });
       const idx = i;
-      G.buttons.push({ x: x, y: y, w: 252, h: 352, fn: () => { ensureAudio(); takeRewardCard(idx); } });
+      G.buttons.push({ x: x, y: y, w: 330, h: 452, fn: () => { ensureAudio(); takeRewardCard(idx); } });
     });
-    // chips
-    rr(330, 532, 250, 56, 28); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    // chips + skip on one bottom row
+    rr(216, 604, 250, 56, 28); ctx.fillStyle = '#FFFFFF'; ctx.fill();
     ctx.lineWidth = 4; ctx.strokeStyle = NAVY; ctx.stroke();
-    drawIcon('coin', 378, 560, 40, GOLD);
-    drawText('+' + reward.gold + ' GOLD', 492, 561, 27, NAVY);
+    drawIcon('coin', 262, 632, 42, GOLD);
+    drawText('+' + reward.gold + ' GOLD', 376, 633, 28, NAVY);
     if (reward.potion) {
-      rr(612, 532, 300, 56, 28); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
-      drawPotionBottle(656, 560, 42, POTION_DEFS[reward.potion].color);
-      drawText(POTION_DEFS[reward.potion].name, 800, 561, 24, NAVY);
+      rr(486, 604, 300, 56, 28); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      drawPotionBottle(532, 632, 44, POTION_DEFS[reward.potion].color);
+      drawText(POTION_DEFS[reward.potion].name, 678, 633, 26, NAVY);
     }
-    if (reward.relic) drawText('Relic gained: ' + RELIC_DEFS[reward.relic].name, 600, 618, 24, '#FFD166');
+    if (reward.relic) drawText('Relic gained: ' + RELIC_DEFS[reward.relic].name, 599, 586, 24, '#FFD166');
   }
-  addButton(512, 636, 176, 58, 'SKIP', () => { ensureAudio(); skipReward(); }, { size: 26, color: '#BFEFEA' });
+  addButton(806, 604, 176, 56, 'SKIP', () => { ensureAudio(); skipReward(); }, { size: 27, color: '#BFEFEA' });
   drawRoomRail();
   drawTopHud();
 }

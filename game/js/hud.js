@@ -53,8 +53,19 @@ function drawIcon(kind, x, y, s, color) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const u = s / 2;
   if (kind === 'sword') {
-    ctx.beginPath(); ctx.moveTo(-u * 0.7, u * 0.7); ctx.lineTo(u * 0.55, -u * 0.55); ctx.lineTo(u * 0.85, -u * 0.85); ctx.lineTo(u * 0.25, u * 0.15); ctx.lineTo(-u * 0.35, u * 0.95); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-u * 0.85, u * 0.25); ctx.lineTo(-u * 0.25, u * 0.85); ctx.stroke();
+    // Broad diagonal blade + crossguard + handle, so it reads as a sword
+    // (not a checkmark) at thumbnail scale.
+    ctx.beginPath(); ctx.moveTo(-u * 0.30, -u * 0.02); ctx.lineTo(u * 0.52, -u * 0.84);
+    ctx.lineTo(u * 0.92, -u * 0.92); ctx.lineTo(u * 0.84, -u * 0.52); ctx.lineTo(u * 0.02, u * 0.30);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-u * 0.58, -u * 0.28); ctx.lineTo(u * 0.28, u * 0.58);
+    ctx.lineWidth = Math.max(5, s * 0.16); ctx.strokeStyle = GOLD; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-u * 0.58, -u * 0.28); ctx.lineTo(u * 0.28, u * 0.58);
+    ctx.lineWidth = Math.max(2, s * 0.05); ctx.strokeStyle = NAVY; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-u * 0.14, u * 0.14); ctx.lineTo(-u * 0.66, u * 0.66);
+    ctx.lineWidth = Math.max(5, s * 0.15); ctx.strokeStyle = NAVY; ctx.stroke();
+    ctx.beginPath(); ctx.arc(-u * 0.72, u * 0.72, u * 0.17, 0, 7);
+    ctx.fillStyle = GOLD; ctx.fill(); ctx.lineWidth = Math.max(3, s * 0.08); ctx.stroke();
   } else if (kind === 'shield') {
     ctx.beginPath(); ctx.moveTo(0, -u); ctx.lineTo(u * 0.8, -u * 0.65); ctx.lineTo(u * 0.8, u * 0.15);
     ctx.quadraticCurveTo(u * 0.8, u * 0.8, 0, u); ctx.quadraticCurveTo(-u * 0.8, u * 0.8, -u * 0.8, u * 0.15);
@@ -249,40 +260,44 @@ function drawPotionBottle(x, y, s, color) {
 }
 function drawRoomRail() {
   // Vertical room-progress rail: every floor of the run, boss crowned on top.
-  const x = 1246;
-  rr(x - 27, 72, 54, 576, 24);
-  ctx.fillStyle = 'rgba(18,52,74,0.78)'; ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,243,214,0.8)'; ctx.stroke();
-  drawText('MAP', x, 94, 19, '#FFD166');
-  const top = 128, bottom = 622;
+  const x = 1238;
+  rr(x - 40, 72, 80, 576, 28);
+  ctx.fillStyle = 'rgba(18,52,74,0.85)'; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,243,214,0.9)'; ctx.stroke();
+  drawText('MAP', x, 96, 23, '#FFD166');
+  const top = 136, bottom = 618;
   ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom);
-  ctx.strokeStyle = 'rgba(255,243,214,0.55)'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,243,214,0.6)'; ctx.lineWidth = 6; ctx.stroke();
   for (let floor = 0; floor < MAP_FLOORS; floor++) {
     const y = bottom - (floor / (MAP_FLOORS - 1)) * (bottom - top);
     const isBoss = floor === MAP_FLOORS - 1;
     const isCurrent = G.floor === floor + 1;
     const done = G.floor > floor + 1;
-    const r = isBoss ? 19 : isCurrent ? 15 : 10;
+    const r = isBoss ? 25 : isCurrent ? 20 : 13;
+    if (isCurrent) {
+      ctx.beginPath(); ctx.arc(x, y, r + 9, 0, 7);
+      ctx.fillStyle = 'rgba(255,197,61,0.5)'; ctx.fill();
+    }
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
     ctx.fillStyle = isCurrent ? ORB_GOLD : done ? TEAL : '#7FA8B5';
     ctx.fill();
-    ctx.lineWidth = isCurrent ? 4 : 3; ctx.strokeStyle = NAVY; ctx.stroke();
-    if (isBoss) drawIcon('crown', x, y, 26, ORB_GOLD);
-    else if (isCurrent) drawText(String(floor + 1), x, y + 1, 19, NAVY);
+    ctx.lineWidth = isCurrent ? 5 : 3; ctx.strokeStyle = NAVY; ctx.stroke();
+    if (isBoss) drawIcon('crown', x, y, 34, ORB_GOLD);
+    else if (isCurrent) drawText(String(floor + 1), x, y + 1, 24, NAVY);
   }
 }
 function drawEnergyOrbs(x, y) {
   const c = G.combat;
   if (!c) return;
   for (let i = 0; i < Math.max(c.maxEnergy, c.energy); i++) {
-    const ox = x + i * 68;
+    const ox = x + i * 60;
     const lit = i < c.energy;
-    ctx.beginPath(); ctx.arc(ox, y, 30, 0, 7);
+    ctx.beginPath(); ctx.arc(ox, y, 28, 0, 7);
     ctx.fillStyle = lit ? ORB_GOLD : '#8FA6AE'; ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = NAVY; ctx.stroke();
-    if (lit) drawIcon('bolt', ox, y, 38, '#FFF3D6');
+    if (lit) drawIcon('bolt', ox, y, 36, '#FFF3D6');
   }
-  outlinedText(c.energy + '/' + c.maxEnergy, x + 68, y + 56, 42, '#FFD166');
+  outlinedText(c.energy + '/' + c.maxEnergy, x + 60, y + 54, 42, '#FFD166');
 }
 function drawCardPile(x, y, count, label, faceColor) {
   ctx.save();
@@ -293,8 +308,8 @@ function drawCardPile(x, y, count, label, faceColor) {
   }
   drawIcon('wind', x + 4, y - 8, 58, '#FFFFFF');
   ctx.restore();
-  const labelW = label.length > 5 ? 104 : 116;
+  const labelW = label.length > 5 ? 92 : 116;
   rr(x - labelW / 2, y + 66, labelW, 40, 12);
   ctx.fillStyle = NAVY; ctx.fill();
-  drawText(label + ' ' + count, x, y + 87, label.length > 5 ? 19 : 21, '#FFFFFF');
+  drawText(label + ' ' + count, x, y + 87, label.length > 5 ? 16 : 21, '#FFFFFF');
 }

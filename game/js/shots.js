@@ -56,8 +56,8 @@ function stageShot(n) {
     stageCombat(
       [{ type: 'whale', hp: 68, maxHp: 84, patternIdx: 0 }, { type: 'roc', hp: 41, maxHp: 52, patternIdx: 0 }],
       ['cutlass', 'chain', 'brace', 'cannon', 'fullsail'],
-      { draw: 12, discard: 4, energy: 2, block: 8, selected: 1, arrowTarget: 1 });
-    addFloater(628, 238, '-9', '#E4572E', 64);
+      { draw: 12, discard: 4, energy: 2, block: 8, selected: 1, arrowTarget: 0 });
+    addFloater(540, 222, '-9', '#E4572E', 64);
   } else if (n === 2) {
     stageVisitedPath(6);
     G.hp = 54; G.gold = 148;
@@ -83,7 +83,7 @@ function stageShot(n) {
       [{ type: 'leviathan', hp: 214, maxHp: 320, patternIdx: 0 }],
       ['brace', 'fang', 'chain', 'cutlass', 'fullsail'],
       { draw: 9, discard: 6, energy: 3, block: 0, str: 2 });
-    addFloater(830, 300, '-24', '#E4572E', 72);
+    addFloater(748, 318, '-24', '#E4572E', 76);
   }
   G.banner = ''; G.bannerT = 0;
 }
