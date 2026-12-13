@@ -515,7 +515,7 @@ function drawCombatScreen() {
   // piles, energy, end turn
   drawCardPile(76, 596, c.drawPile.length, 'DECK', '#1E7A8C');
   G.buttons.push({ x: 16, y: 520, w: 120, h: 180, fn: () => { G.overlay = 'deck'; sfxClick(); } });
-  drawCardPile(1152, 596, c.discardPile.length, 'DISCARD', '#7A6A8A');
+  drawCardPile(1164, 596, c.discardPile.length, 'DISCARD', '#7A6A8A');
   drawEnergyOrbs(176, 632);
   addButton(1044, 406, 156, 56, 'END TURN', () => endPlayerTurn(), { size: 27, color: CORAL, textColor: '#FFFFFF', hover: '#F0764A' });
   // hand
