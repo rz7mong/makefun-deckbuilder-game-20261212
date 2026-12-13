@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GALEDECK — Roguelike Deckbuilder</title>
+<style>
+  html,body{margin:0;padding:0;background:#123c4a;height:100%;overflow:hidden}
+  #wrap{display:flex;align-items:center;justify-content:center;height:100vh}
+  canvas{width:min(100vw,177.78vh);height:auto;display:block;box-shadow:0 10px 60px rgba(0,0,0,.45);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game" width="1280" height="720"></canvas></div>
+<script src="js/audio.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/state.js"></script>
+<script src="js/map.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/render.js"></script>
+<script src="js/shots.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
